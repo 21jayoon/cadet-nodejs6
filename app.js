@@ -10,7 +10,6 @@ const PORT = 3000;
 const app = express();
 
 await mongoose.connect(DATABASE_URL);
-
 // When you use nodemon, but there's a error
 // 'command not found: nodemon',
 // you can use 'npx nodemon app.js' or using script,
