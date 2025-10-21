@@ -1,5 +1,6 @@
 import express from 'express';
 
+//app 객체 만들기
 const PORT = 3000;
 const app = express();
 
@@ -40,7 +41,7 @@ app.post('/tasks', (req, res) => {
   const now = new Date();
   const newTask = {
     ...data,
-    id: tasks.length + 1,
+    id: nextId,
     createdAt: now,
     updatedAt: now,
     isComplete: false,
@@ -57,16 +58,42 @@ app.get('/tasks', (req, res) => {
    */
   const sort = req.query.sort;
   const count = Number(req.query.count);
+  // const count = req.query.count 상태에서
+  // typeof count 해보면 count가 String type으로 출력되는 걸 알 수 있다.
+  // 따라서 Number로 String에서 Number로 형 변환해준다. 251020 15:30
+  /* If you want to see sort and count,
+  you should put query string in tasks.http file.
+  e.g. GET http://localhost:3000/tasks?sort=oldest&count=3
+  GET ?sort=oldest&count=5
+
+    console.log('sort: ', sort);
+    console.log('count: ', count);
+    console.log(typeof count);
+  */
 
   const compareFn =
+  //삼항연산자 사용
     sort === 'oldest'
       ? (a, b) => a.createdAt - b.createdAt
       : (a, b) => b.createdAt - a.createdAt;
-
+/* Instead arrow function, use normal function.
+sort === 'oldest'
+  ? function (a, b) {
+      a.createdAt - b.createdAt;
+    }
+  : function (a, b) {
+      b.createdAt - a.createdAt;
+    };
+ These compareFn with arrow function and the normal function
+ has the same feature but different expression.  251020 16:13
+ */
   let newTasks = tasks.sort(compareFn);
 
   if (count) {
     newTasks = newTasks.slice(0, count);
+    // query string에 count=x 들어가 있을 경우 
+    // newTasks의 0번째부터 x번째 인덱스까지 
+    // slice를 해서 반환하는 기능을 하는 if 문 251020 16:47
   }
 
   res.send(newTasks);
@@ -82,13 +109,18 @@ app.get('/tasks/:id', (req, res) => {
   }
 });
 
+// ':id'는 다이나믹 URL이라고 한다.
 app.patch('/tasks/:id', (req, res) => {
   const id = Number(req.params.id);
   const task = tasks.find((task) => task.id === id);
 
   if (task) {
+    //Object.keys(a)sms {}로 둘러싸여있는 형태의 
+    // 데이터 a의 각 key를 String으로 바꾼다. 251020 17:37
     Object.keys(req.body).forEach((key) => {
       task[key] = req.body[key];
+      //새로운 key로 만든 새로운 배열 task[]를 
+      // 기존 req.body에 대입(대치, 할당)한다. 251020 17:39
     });
     task.updatedAt = new Date();
     res.send(task);
@@ -99,14 +131,16 @@ app.patch('/tasks/:id', (req, res) => {
 
 app.delete('/tasks/:id', (req, res) => {
   const id = Number(req.params.id);
-  const task = tasks.find((task) => task.id === id);
-  if (task) {
-    res.send(task);
+  const taskIdx = tasks.findIndex((task) => task.id === id);
+  if (taskIdx != -1) {
+    const deletedTask = tasks.splice(taskIdx, 1);
+    res.send(deletedTask);
   } else {
     res.status(404).send({ message: 'Cannot find given id.' });
   }
 });
 
-app.listen(PORT, () => {
-  console.log('Server Started');
+app.listen(PORT, (err) => {
+  console.log(`Server Started on ${PORT}`);
+  console.error(err);
 });
