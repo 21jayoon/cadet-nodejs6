@@ -1,0 +1,26 @@
+GET http://localhost:3000/users
+
+###
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{
+  "email": "mock4567@gmail.com",
+  "firstName": "Peter",
+  "lastName": "Navaro",
+  "address": "Seoul, South Korea"
+}
+
+###
+GET http://localhost:3000/users/0313ee22-027b-4d4f-b30a-a399cf3e8d33
+
+###
+PATCH http://localhost:3000/users/4d5f3d7a-d479-47ac-ba3d-be4205e79c1c
+Content-Type: application/json
+
+{
+  "address": "Cheongju, South Korea"
+}
+
+###
+DELETE http://localhost:3000/users/0313ee22-027b-4d4f-b30a-a399cf3e8d33

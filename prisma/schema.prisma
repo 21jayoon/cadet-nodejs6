@@ -1,12 +1,3 @@
-// 예를 들어 배달의 민족 같은 경우에는 '배달'이 도메인이 될 거고
-// 쿠팡의 경우 '쇼핑'이 도메인이 됨 251022 10:20
-
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -17,29 +8,26 @@ datasource db {
 }
 
 model User {
-  id String @id @default(uuid())
-  email String @unique
+  id        String   @id @default(uuid())
+  email     String   @unique
   firstName String
-  lastName String
-  address String
+  lastName  String
+  address   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Product {
-  id String @id @default(uuid())
-  name String
-  description String? // description is Not necessary 
-  category Category
-  price Float
-  stock Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  category    Category
+  price       Float
+  stock       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
-// 특정 목록(선택지)들이 필요할 때,
-// enum을 만들어 model 속성의 데이터타입에 해당 enum을 지정하게 되면
-// 원하는대로 특정 목록만 펼쳐지게 된다. 251022 15:27
 enum Category {
   FASHION
   BEAUTY
