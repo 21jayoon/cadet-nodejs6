@@ -2,6 +2,7 @@ import express from 'express';
 // router handler를 만들기 위해 express import
 
 import { PrismaClient } from '@prisma/client';
+import { CreateProduct, CreateUser, PatchProducct, PatchProduct } from './structs';
 
 const app = express();
 app.use(express.json());
@@ -12,9 +13,24 @@ const prisma = new PrismaClient();
 
 //users router handler
 app.post('/users', async (req, res) => {
-  const data = req.body;
+  assert(req.body, CreateUser);
+  const {userPreference, ...userFields} = req.body;
+
+  // prisma에게 내가 전달한 데이터를 기반으로 데이터베이스 서버에 user raw 생성
+  // 이 때 데이터베이스 서버에 유저 프리퍼런스 raw도 같이 생성
+  // 프리즈마에서는 새로운 데이터 생성을 완료한 후 데이터베이스 서버에서 해당 user raw를 갖고옴
+  // 프리즈마는 ORM으로써 이 날 것의 유저 데이터를 현재의 JS code에서 다룰 수 있는 객체로 만들어줌 
+  // 만들어진 객체가 최종적으로 user 변수에 할당됨 251023 16:36
   const user = await prisma.user.create({
-    data
+    data: {
+      ...userFields,
+      userPreference: {
+        create: userPreference
+      },
+    },
+    Include: {
+      userPreference: true
+    },
   });
   res.sendStatus(201).send(user);
 });
@@ -60,3 +76,28 @@ app.listen(
   process.env.PORT || 3000, 
   () => console.log(`Server started`)
 );
+
+//Products
+app.post('/products', async (req, res) => {
+  const data = req.body;
+  assert(data, CreateProduct);
+  const product = await prisma.product.create({
+    data,
+  });
+  res.status(201).send(product);
+});
+
+app.get('/products', async (req, res) => {
+
+});
+
+app.get('/products/:id', async (req, res) => {
+  
+});
+
+app.patch("/product/:id", async (req, res) => {
+  const {id} = req.params;
+  const data = req.body;
+  assert(data, PatchProduct);
+
+})

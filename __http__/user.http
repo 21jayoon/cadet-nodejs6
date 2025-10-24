@@ -5,9 +5,9 @@ POST http://localhost:3000/users
 Content-Type: application/json
 
 {
-  "email": "mock4567@gmail.com",
+  "email": "mock4789@gmail.com",
   "firstName": "Peter",
-  "lastName": "Navaro",
+  "lastName": "Parker",
   "address": "Seoul, South Korea"
 }
 
